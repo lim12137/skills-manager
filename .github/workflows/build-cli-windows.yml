@@ -1,0 +1,35 @@
+name: build-cli-windows
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-cli:
+    name: Build skills-manager-cli (Windows)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            src-tauri/target
+          key: ${{ runner.os }}-cargo-cli-${{ hashFiles('src-tauri/Cargo.lock') }}
+
+      - name: Build CLI binary
+        working-directory: src-tauri
+        run: cargo build --release --bin skills-manager-cli
+
+      - name: Upload CLI artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: skills-manager-cli-windows
+          path: src-tauri/target/release/skills-manager-cli.exe
+          if-no-files-found: error
